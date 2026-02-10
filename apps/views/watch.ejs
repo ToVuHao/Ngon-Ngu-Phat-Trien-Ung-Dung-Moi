@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Mê Phim</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/">🎬 Mê Phim</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Trang Chủ</a></li>
+                <li><a href="/?page=1">Phim Mới</a></li>
+                <% if (user && user.role === 'admin') { %>
+                    <li><a href="/admin">⚙️ Quản Lý</a></li>
+                <% } %>
+                <li>
+                    <form class="search-form" method="GET" action="/search">
+                        <input type="text" name="keyword" placeholder="Tìm kiếm phim..." required>
+                        <button type="submit">Tìm</button>
+                    </form>
+                </li>
+                <li class="nav-auth">
+                    <% if (user) { %>
+                        <span class="user-name">👤 <%= user.email %></span>
+                        <a href="/auth/logout" class="btn btn-sm">Đăng Xuất</a>
+                    <% } else { %>
+                        <a href="/auth/login" class="btn btn-sm btn-primary">Đăng Nhập</a>
+                        <a href="/auth/register" class="btn btn-sm btn-secondary">Đăng Ký</a>
+                    <% } %>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="watch-player">
+                <!-- Phim Lẻ: Hiển thị video từ videoUrl -->
+                <% if (movie.type === 'phim_le' && movie.videoUrl) { %>
+                    <div class="video-container">
+                        <video width="100%" height="auto" controls>
+                            <source src="<%= movie.videoUrl %>" type="video/mp4">
+                            Trình duyệt của bạn không hỗ trợ video.
+                        </video>
+                    </div>
+                <!-- Phim Bộ: Hiển thị danh sách tập -->
+                <% } else if (movie.type === 'phim_bo') { %>
+                    <div class="episodes-section">
+                        <h3>📺 Chọn Tập Phim</h3>
+                        <div class="episodes-list">
+                            <% if (movie.episodes && movie.episodes.length > 0) { %>
+                                <% movie.episodes.forEach((ep, idx) => { %>
+                                    <button class="episode-btn" data-video="<%= ep.videoUrl %>" onclick="playEpisode(this, '<%= ep.videoUrl %>')">
+                                        Tập <%= ep.episodeNumber || (idx + 1) %>: <%= ep.title || 'Không có tiêu đề' %>
+                                    </button>
+                                <% }) %>
+                            <% } else { %>
+                                <p style="color: #999;">⚠️ Chưa có tập phim nào</p>
+                            <% } %>
+                        </div>
+                        <div class="video-container" id="videoContainer">
+                            <video width="100%" height="auto" controls id="episodeVideo">
+                                <% if (movie.episodes && movie.episodes.length > 0 && movie.episodes[0].videoUrl) { %>
+                                    <source src="<%= movie.episodes[0].videoUrl %>" type="video/mp4">
+                                <% } %>
+                                Trình duyệt của bạn không hỗ trợ video.
+                            </video>
+                        </div>
+                    </div>
+                <!-- Nếu không có video -->
+                <% } else { %>
+                    <div class="video-container">
+                        <div style="width: 100%; height: 400px; background: #000; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px;">
+                            ⚠️ Phim này chưa có video. Vui lòng quay lại sau!
+                        </div>
+                    </div>
+                <% } %>
+
+                <div class="movie-info-bar">
+                    <h1><%= movie.title %></h1>
+                    <p><%= movie.description %></p>
+                    <a href="/movie/<%= movie._id %>" class="btn btn-secondary">Xem Chi Tiết</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Mê Phim. All rights reserved.</p>
+    </footer>
+
+    <script src="/js/script.js"></script>
+
+    <script>
+        function playEpisode(btn, videoUrl) {
+            // Cập nhật video player
+            const video = document.getElementById('episodeVideo');
+            if (video && videoUrl) {
+                video.src = videoUrl;
+                video.load();
+                video.play();
+            }
+            
+            // Cập nhật nút được chọn
+            document.querySelectorAll('.episode-btn').forEach(b => {
+                b.style.backgroundColor = '#667eea';
+                b.style.color = '#fff';
+            });
+            btn.style.backgroundColor = '#764ba2';
+            btn.style.color = '#fff';
+        }
+        
+        // Tự động chọn tập đầu tiên
+        window.addEventListener('DOMContentLoaded', () => {
+            const firstBtn = document.querySelector('.episode-btn');
+            if (firstBtn) {
+                firstBtn.click();
+            }
+        });
+    </script>
+
+    <style>
+        .watch-player {
+            margin: 20px 0;
+        }
+        
+        .video-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .video-container video {
+            width: 100%;
+            display: block;
+        }
+        
+        .episodes-section {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .episodes-section h3 {
+            margin: 20px 0 15px;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        .episodes-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .episode-btn {
+            padding: 10px 12px;
+            background-color: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        
+        .episode-btn:hover {
+            background-color: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .movie-info-bar {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+    </style>
+</body>
+</html>

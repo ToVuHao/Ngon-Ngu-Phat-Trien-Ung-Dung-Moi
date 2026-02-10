@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quản Lý Quốc Gia</title>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h2>Quản Lý Quốc Gia</h2>
+      <p class="muted">Admin: <strong><%= user.email %></strong></p>
+    </header>
+
+    <section class="box">
+      <form id="addCountryForm" class="inline-form">
+        <input name="name" id="countryName" placeholder="Thêm quốc gia mới" />
+        <button type="submit" class="btn add">Thêm</button>
+      </form>
+
+      <ul id="countryList" class="list">
+        <% countries.forEach(c => { %>
+          <li data-id="<%= c._id %>">
+            <span class="name"><%= c.name %></span>
+            <span class="actions">
+              <a class="link" href="/admin/add?country=<%= encodeURIComponent(c.name) %>">Thêm phim</a>
+              <button class="del">Xóa</button>
+            </span>
+          </li>
+        <% }) %>
+      </ul>
+
+      <div style="margin-top:12px"><a class="link" href="/admin/genres">Quản lý Thể Loại</a></div>
+      <div style="margin-top:14px"><a class="link" href="/admin">← Quay Lại</a></div>
+    </section>
+  </div>
+
+  <style>
+    .wrap{max-width:900px;margin:2rem auto;padding:1rem}
+    .top h2{margin:0;color:#184e77}
+    .muted{color:#6b6b83}
+    .box{background:linear-gradient(180deg,#fff 0%,#fffaf6 100%);padding:18px;border-radius:10px;box-shadow:0 8px 30px rgba(36,36,70,0.06)}
+    .inline-form{display:flex;gap:10px;margin-bottom:12px}
+    .inline-form input{flex:1;padding:10px;border-radius:8px;border:1px solid #f0e6e6}
+    .btn.add{background:linear-gradient(90deg,#ff9a9e,#fecfef);color:#5b1438;padding:10px 14px;border-radius:8px;border:none}
+    .list{list-style:none;padding:0;margin:0}
+    .list li{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;margin-bottom:8px;background:linear-gradient(90deg,#fff,#fff7f3);border:1px solid #fff0ea}
+    .list .name{font-weight:700;color:#184e77}
+    .list .actions{display:flex;gap:10px;align-items:center}
+    .link{color:#f08a5d;text-decoration:none;font-weight:600}
+    .del{background:#ff6b6b;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer}
+  </style>
+
+<script>
+document.getElementById('addCountryForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const name = document.getElementById('countryName').value;
+  const res = await fetch('/admin/countries', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name}) });
+  const j = await res.json();
+  if (j.success) location.reload(); else alert(j.message||'Lỗi');
+});
+
+document.querySelectorAll('#countryList .del').forEach(btn=>btn.addEventListener('click', async (e)=>{
+  const id = e.target.closest('li').dataset.id;
+  if (!confirm('Xóa quốc gia này?')) return;
+  const res = await fetch('/admin/countries/'+id, { method:'DELETE' });
+  const j = await res.json();
+  if (j.success) location.reload(); else alert(j.message||'Lỗi');
+}));
+</script>
+</body>
+</html>

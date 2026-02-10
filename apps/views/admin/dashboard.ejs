@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Phim - Admin</title>
+</head>
+<body>
+<div class="admin-wrap">
+    <header class="admin-top">
+        <div>
+            <h2>⚙️ Quản Lý Phim</h2>
+            <p class="muted">Xin chào, <strong><%= user.email %></strong></p>
+        </div>
+        <div class="admin-actions">
+            <a href="/" class="btn btn-back">← Về Trang Chủ</a>
+            <a href="/admin/genres" class="btn btn-ghost">Quản Lý Thể Loại</a>
+            <a href="/admin/countries" class="btn btn-ghost">Quản Lý Quốc Gia</a>
+            <a href="/admin/add" class="btn btn-add">+ Thêm Phim</a>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Tên Phim</th>
+                    <th>Đạo Diễn</th>
+                    <th>Năm</th>
+                    <th>Đánh Giá</th>
+                    <th>Lượt Xem</th>
+                    <th>Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (movies && movies.length > 0) { %>
+                    <% movies.forEach(movie => { %>
+                        <tr>
+                            <td class="title-col">
+                                <div class="title-wrapper">
+                                    <% if (movie.poster) { %>
+                                        <img src="<%= movie.poster %>" alt="<%= movie.title %>">
+                                    <% } else { %>
+                                        <div class="poster-s">📽️</div>
+                                    <% } %>
+                                    <div class="title-meta"><strong><%= movie.title %></strong><div class="sub"> <%= movie.genre.join(', ') %> </div></div>
+                                </div>
+                            </td>
+                            <td><%= movie.director %></td>
+                            <td><%= movie.releaseYear %></td>
+                            <td><span class="badge rating">⭐ <%= movie.rating %></span></td>
+                            <td><span class="badge views">👁️ <%= movie.views %></span></td>
+                            <td>
+                                <a href="/admin/edit/<%= movie._id %>" class="btn btn-sm btn-edit">Sửa</a>
+                                <button class="btn btn-sm btn-danger" onclick="deleteMovie('<%= movie._id %>')">Xóa</button>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="6" class="text-center">Chưa có phim nào — <a href="/admin/add">Thêm phim ngay</a></td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </main>
+</div>
+
+<script>
+    function deleteMovie(movieId) {
+        if (confirm('Bạn có chắc chắn muốn xóa phim này?')) {
+            fetch(`/admin/delete/${movieId}`, { method: 'DELETE' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Xóa thành công!');
+                        location.reload();
+                    } else {
+                        alert('Lỗi: ' + data.message);
+                    }
+                })
+                .catch(err => console.error('Error:', err));
+        }
+    }
+</script>
+
+<style>
+    :root{--primary:#667eea;--accent:#764ba2;--danger:#ff6b6b;--muted:#6b7280}
+    body{font-family:Arial,Helvetica,sans-serif;background:#f6f8fb;color:#111;margin:0;padding:2rem}
+    .admin-wrap{max-width:1100px;margin:0 auto}
+    .admin-top{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,var(--primary),var(--accent));color:#fff;padding:1rem 1.2rem;border-radius:8px}
+    .admin-top h2{margin:0;font-size:1.5rem}
+    .muted{opacity:0.95;margin:0.2rem 0 0 0}
+    .admin-actions{display:flex;gap:0.6rem}
+    .btn{display:inline-block;padding:0.5rem 0.9rem;border-radius:6px;font-weight:600;text-decoration:none;border:none;cursor:pointer}
+    .btn-add{background:#fff;color:var(--primary)}
+    .btn-back{background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.12)}
+    .btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.18);padding:0.45rem 0.8rem;border-radius:6px}
+    .btn-add:hover{transform:translateY(-2px)}
+
+    .admin-main{margin-top:1.2rem;background:#fff;padding:1rem;border-radius:8px;box-shadow:0 6px 18px rgba(21,32,43,0.06)}
+    .admin-table{width:100%;border-collapse:collapse}
+    .admin-table thead th{background:#f3f6ff;color:#123;border-bottom:2px solid #e6eefc;padding:12px;text-align:left}
+    .admin-table td{padding:12px;border-bottom:1px solid #f0f3fb;vertical-align:middle}
+    .title-col .title-wrapper{display:flex;align-items:center;gap:10px}
+    .title-wrapper img{width:48px;height:68px;object-fit:cover;border-radius:4px}
+    .poster-s{width:48px;height:68px;background:linear-gradient(90deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;border-radius:4px;color:#fff}
+    .title-meta .sub{font-size:0.85rem;color:var(--muted);margin-top:4px}
+    .badge{display:inline-block;padding:6px 8px;border-radius:6px;font-weight:700}
+    .badge.rating{background:linear-gradient(90deg,#fff6e6,#fff);color:#b76d00}
+    .badge.views{background:#eef7ff;color:var(--primary)}
+
+    .btn-sm{padding:6px 10px;border-radius:6px;border:none;cursor:pointer;font-weight:700}
+    .btn-edit{background:var(--primary);color:#fff}
+    .btn-danger{background:var(--danger);color:#fff}
+    .btn-edit:hover{opacity:0.95}
+    .btn-danger:hover{opacity:0.95}
+
+    .text-center{text-align:center;color:var(--muted)}
+    a{color:var(--primary)}
+    @media(max-width:700px){.admin-top{flex-direction:column;align-items:flex-start}.admin-actions{width:100%;justify-content:space-between;margin-top:0.8rem}}
+</style>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Phim - Admin</title>
+</head>
+<body>
+<div class="form-page-container">
+    <div class="form-header">
+        <h1>➕ Thêm Phim Mới</h1>
+        <p>Admin: <strong><%= user.email %></strong></p>
+    </div>
+    
+    <form id="addMovieForm" class="form-container" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="title">Tên Phim *</label>
+            <input type="text" id="title" name="title" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Mô Tả *</label>
+            <textarea id="description" name="description" rows="4" required></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="director">Đạo Diễn *</label>
+                <input type="text" id="director" name="director" required>
+            </div>
+            <div class="form-group">
+                <label for="releaseYear">Năm Phát Hành *</label>
+                <input type="number" id="releaseYear" name="releaseYear" min="1900" max="2099" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="duration">Thời Lượng (phút) *</label>
+                <input type="number" id="duration" name="duration" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="rating">Đánh Giá (0-10)</label>
+                <input type="number" id="rating" name="rating" min="0" max="10" step="0.1" value="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="actors">Diễn Viên (cách nhau bằng dấu phẩy)</label>
+            <input type="text" id="actors" name="actors" placeholder="Diễn Viên 1, Diễn Viên 2, ...">
+        </div>
+
+        <div class="form-group">
+            <label for="type">Loại Phim</label>
+            <select id="type" name="type">
+                <option value="phim_le">Phim Lẻ</option>
+                <option value="phim_bo">Phim Bộ</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="country">Quốc Gia</label>
+                <select id="country" name="country" required>
+                    <% if (countries && countries.length>0) { %>
+                        <% countries.forEach(c=>{ %>
+                            <option value="<%= c.name %>" <%= (typeof presetCountry !== 'undefined' && presetCountry===c.name) ? 'selected' : '' %>><%= c.name %></option>
+                        <% }) %>
+                    <% } else { %>
+                        <option value="">Chưa có quốc gia — vui lòng thêm</option>
+                    <% } %>
+                </select>
+                <a href="/admin/countries">Quản lý Quốc Gia</a>
+            </div>
+
+            <div class="form-group">
+                <label for="genre">Thể Loại *</label>
+                <select id="genre" name="genre" multiple required>
+                    <% if (genres && genres.length>0) { %>
+                        <% genres.forEach(g => { %>
+                            <option value="<%= g.name %>" <%= (typeof presetGenre !== 'undefined' && presetGenre === g.name) ? 'selected' : '' %>><%= g.name %></option>
+                        <% }) %>
+                    <% } else { %>
+                        <option value="">Không có thể loại (vui lòng thêm)</option>
+                    <% } %>
+                </select>
+                <a href="/admin/genres">Quản lý thể loại</a>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="videoUrl">URL Video *</label>
+            <input type="url" id="videoUrl" name="videoUrl" placeholder="https://example.com/video.mp4" required>
+        </div>
+
+        <div class="form-group">
+            <label for="poster">Ảnh Poster (tải lên từ máy)</label>
+            <input type="file" id="poster" name="poster" accept="image/*">
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-submit">✅ Thêm Phim</button>
+            <a href="/admin" class="btn btn-cancel">← Quay Lại</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('addMovieForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+
+        // use FormData to include the uploaded file
+        const form = document.getElementById('addMovieForm');
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch('/admin/add', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                alert('✅ Thêm phim thành công!');
+                window.location.href = '/admin';
+            } else {
+                alert('❌ Lỗi: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('❌ Có lỗi xảy ra!');
+        }
+    });
+</script>
+
+<style>
+    .form-page-container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 3px solid #667eea;
+    }
+
+    .form-header h1 {
+        margin: 0 0 0.5rem 0;
+        color: #333;
+    }
+
+    .form-header p {
+        margin: 0;
+        color: #666;
+    }
+
+    .form-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e0e0e0;
+    }
+
+    .btn-submit, .btn-cancel {
+        flex: 1;
+        padding: 0.85rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-cancel {
+        background: #f0f0f0;
+        color: #333;
+    }
+
+    .btn-cancel:hover {
+        background: #e0e0e0;
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+</body>
+</html>
+
+<style>
+    .form-container {
+        max-width: 800px;
+        margin: 20px 0;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #f9f9f9;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: inherit;
+    }
+
+    .form-group textarea {
+        resize: vertical;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        margin-right: 10px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+</style>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Mê Phim</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/">🎬 Mê Phim</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Trang Chủ</a></li>
+                <li><a href="/?page=1">Phim Mới</a></li>
+                <% if (user && user.role === 'admin') { %>
+                    <li><a href="/admin">⚙️ Quản Lý</a></li>
+                <% } %>
+                <li>
+                    <form class="search-form" method="GET" action="/search">
+                        <input type="text" name="keyword" placeholder="Tìm kiếm phim..." required>
+                        <button type="submit">Tìm</button>
+                    </form>
+                </li>
+                <li class="nav-auth">
+                    <% if (user) { %>
+                        <span class="user-name">👤 <%= user.email %></span>
+                        <a href="/auth/logout" class="btn btn-sm">Đăng Xuất</a>
+                    <% } else { %>
+                        <a href="/auth/login" class="btn btn-sm btn-primary">Đăng Nhập</a>
+                        <a href="/auth/register" class="btn btn-sm btn-secondary">Đăng Ký</a>
+                    <% } %>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="movie-detail">
+                <div class="movie-header">
+                    <div class="poster-section">
+                        <img src="<%= movie.poster %>" alt="<%= movie.title %>" class="poster" onerror="this.src='/images/default-poster.jpg'">
+                        <div class="rating-large">⭐ <%= movie.rating %>/10</div>
+                    </div>
+                    <div class="info-section">
+                        <h1><%= movie.title %></h1>
+                        <div class="meta">
+                    <p><strong>Năm phát hành:</strong> <%= movie.releaseYear %></p>
+                    <p><strong>Đạo diễn:</strong> <%= movie.director %></p>
+                    <p><strong>Thời lượng:</strong> <%= movie.duration %> phút</p>
+                    <% if (movie.genre && movie.genre.length > 0) { %>
+                        <p><strong>Thể loại:</strong> 
+                            <% movie.genre.forEach(g => { %>
+                                <a href="/movie/genre/<%= g %>"><%= g %></a><% if (movie.genre.indexOf(g) < movie.genre.length - 1) { %>, <% } %>
+                            <% }); %>
+                        </p>
+                    <% } %>
+                    <% if (movie.actors && movie.actors.length > 0) { %>
+                        <p><strong>Diễn viên:</strong> <%= movie.actors.join(', ') %></p>
+                    <% } %>
+                    <p><strong>Lượt xem:</strong> <%= movie.views %></p>
+                        </div>
+                        <a href="/movie/<%= movie._id %>/watch" class="btn btn-large btn-primary">▶️ Xem Phim</a>
+                    </div>
+                </div>
+
+                <div class="description">
+            <h2>Mô Tả</h2>
+            <p><%= movie.description %></p>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="comments-section">
+            <h2>Bình Luận & Đánh Giá</h2>
+            
+            <div class="add-comment">
+                <h3>Thêm Bình Luận</h3>
+                <form id="commentForm">
+                    <input type="text" id="userName" placeholder="Tên của bạn" required>
+                    <textarea id="content" placeholder="Bình luận của bạn..." required></textarea>
+                    <select id="rating">
+                        <option value="5">⭐⭐⭐⭐⭐ Tuyệt vời (5/5)</option>
+                        <option value="4">⭐⭐⭐⭐ Rất tốt (4/5)</option>
+                        <option value="3">⭐⭐⭐ Tốt (3/5)</option>
+                        <option value="2">⭐⭐ Bình thường (2/5)</option>
+                        <option value="1">⭐ Tệ (1/5)</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Gửi Bình Luận</button>
+                </form>
+            </div>
+
+            <div class="comments-list">
+                <% if (comments && comments.length > 0) { %>
+                    <% comments.forEach(comment => { %>
+                        <div class="comment">
+                            <div class="comment-header">
+                                <strong><%= comment.userName %></strong>
+                                <span class="rating-stars">
+                                    <% for (let i = 0; i < comment.rating; i++) { %>⭐<% } %>
+                                </span>
+                            </div>
+                            <p><%= comment.content %></p>
+                            <small><%= new Date(comment.createdAt).toLocaleDateString('vi-VN') %></small>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p>Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+                <% } %>
+                    </div>
+                </div>
+
+                <!-- Related Movies -->
+                <% if (relatedMovies && relatedMovies.length > 0) { %>
+                    <div class="related-movies">
+                        <h2>Phim Liên Quan</h2>
+                        <div class="grid">
+                            <% relatedMovies.forEach(related => { %>
+                                <div class="movie-card">
+                                    <div class="movie-poster">
+                                        <img src="<%= related.poster %>" alt="<%= related.title %>" onerror="this.src='/images/default-poster.jpg'">
+                                        <div class="rating">⭐ <%= related.rating %>/10</div>
+                                    </div>
+                                    <div class="movie-info">
+                                        <h3><%= related.title %></h3>
+                                        <p class="year"><%= related.releaseYear %></p>
+                                        <a href="/movie/<%= related._id %>" class="btn btn-primary">Xem</a>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Mê Phim. All rights reserved.</p>
+    </footer>
+
+    <script src="/js/script.js"></script>
+
+    <script>
+        document.getElementById('commentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                userName: document.getElementById('userName').value,
+                content: document.getElementById('content').value,
+                rating: document.getElementById('rating').value
+            };
+
+            try {
+                const response = await fetch('/movie/<%= movie._id %>/comment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('Bình luận thành công! Vui lòng refresh trang để xem.');
+                    document.getElementById('commentForm').reset();
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Có lỗi xảy ra!');
+            }
+        });
+    </script>
+</body>
+</html>

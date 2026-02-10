@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | XemPhim</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/">🎬 XemPhim</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Trang Chủ</a></li>
+                <li><a href="/?page=1">Phim Mới</a></li>
+                <% if (user && user.role === 'admin') { %>
+                    <li><a href="/admin">⚙️ Quản Lý</a></li>
+                <% } %>
+                <li>
+                    <form class="search-form" method="GET" action="/search">
+                        <input type="text" name="keyword" placeholder="Tìm kiếm phim..." required>
+                        <button type="submit">Tìm</button>
+                    </form>
+                </li>
+                <li class="nav-auth">
+                    <% if (user) { %>
+                        <span class="user-name">👤 <%= user.email %></span>
+                        <a href="/auth/logout" class="btn btn-sm">Đăng Xuất</a>
+                    <% } else { %>
+                        <a href="/auth/login" class="btn btn-sm btn-primary">Đăng Nhập</a>
+                        <a href="/auth/register" class="btn btn-sm btn-secondary">Đăng Ký</a>
+                    <% } %>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <h1>Kết quả tìm kiếm cho: "<%= keyword %>"</h1>
+            
+            <% if (movies && movies.length > 0) { %>
+                <div class="grid">
+                    <% movies.forEach(movie => { %>
+                        <div class="movie-card">
+                            <div class="movie-poster">
+                                <img src="<%= movie.poster %>" alt="<%= movie.title %>" onerror="this.src='/images/default-poster.jpg'">
+                                <div class="rating">⭐ <%= movie.rating %>/10</div>
+                            </div>
+                            <div class="movie-info">
+                                <h3><%= movie.title %></h3>
+                                <p class="year"><%= movie.releaseYear %></p>
+                                <p class="director">Đạo Diễn: <%= movie.director %></p>
+                                <a href="/movie/<%= movie._id %>" class="btn btn-primary">Xem Chi Tiết</a>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <p class="no-movies">Không tìm thấy phim nào phù hợp với từ khóa "<%= keyword %>"</p>
+            <% } %>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 XemPhim. All rights reserved.</p>
+    </footer>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>

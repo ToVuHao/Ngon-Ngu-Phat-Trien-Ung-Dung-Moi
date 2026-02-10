@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tập phim - <%= movie.title %></title>
+</head>
+<body>
+  <div style="max-width:900px;margin:2rem auto;padding:1rem">
+    <h2>Tập phim của: <%= movie.title %></h2>
+    <p>Admin: <strong><%= user.email %></strong></p>
+
+    <form id="addEpForm" style="margin:1rem 0;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center">
+      <input name="episodeNumber" placeholder="Số tập" />
+      <input name="title" placeholder="Tiêu đề tập" />
+      <input name="videoUrl" placeholder="URL video" />
+      <button type="submit">Thêm tập</button>
+    </form>
+
+    <ul id="epList">
+      <% movie.episodes.forEach(ep=>{ %>
+        <li data-id="<%= ep._id %>">Tập <%= ep.episodeNumber %> - <%= ep.title %> <button class="del">Xóa</button></li>
+      <% }) %>
+    </ul>
+
+    <a href="/admin">← Quay Lại</a>
+  </div>
+<script>
+document.getElementById('addEpForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = Object.fromEntries(fd.entries());
+  const res = await fetch('/admin/episodes/<%= movie._id %>', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const j = await res.json();
+  if (j.success) location.reload(); else alert(j.message||'Lỗi');
+});
+
+document.querySelectorAll('#epList .del').forEach(btn=>btn.addEventListener('click', async (e)=>{
+  const id = e.target.closest('li').dataset.id;
+  if (!confirm('Xóa tập này?')) return;
+  const res = await fetch('/admin/episodes/<%= movie._id %>/' + id, { method:'DELETE' });
+  const j = await res.json();
+  if (j.success) location.reload(); else alert(j.message||'Lỗi');
+}));
+</script>
+</body>
+</html>

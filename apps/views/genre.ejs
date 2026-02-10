@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Mê Phim</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/">🎬 Mê Phim</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Trang Chủ</a></li>
+                <li><a href="/?page=1">Phim Mới</a></li>
+                <% if (user && user.role === 'admin') { %>
+                    <li><a href="/admin">⚙️ Quản Lý</a></li>
+                <% } %>
+                <li>
+                    <form class="search-form" method="GET" action="/search">
+                        <input type="text" name="keyword" placeholder="Tìm kiếm phim..." required>
+                        <button type="submit">Tìm</button>
+                    </form>
+                </li>
+                <li class="nav-auth">
+                    <% if (user) { %>
+                        <span class="user-name">👤 <%= user.email %></span>
+                        <a href="/auth/logout" class="btn btn-sm">Đăng Xuất</a>
+                    <% } else { %>
+                        <a href="/auth/login" class="btn btn-sm btn-primary">Đăng Nhập</a>
+                        <a href="/auth/register" class="btn btn-sm btn-secondary">Đăng Ký</a>
+                    <% } %>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <h1>Thể Loại: <%= genre %></h1>
+            
+            <div class="grid">
+                <% if (movies && movies.length > 0) { %>
+                    <% movies.forEach(movie => { %>
+                        <div class="movie-card">
+                            <div class="movie-poster">
+                                <img src="<%= movie.poster %>" alt="<%= movie.title %>" onerror="this.src='/images/default-poster.jpg'">
+                                <div class="rating">⭐ <%= movie.rating %>/10</div>
+                            </div>
+                            <div class="movie-info">
+                                <h3><%= movie.title %></h3>
+                                <p class="year"><%= movie.releaseYear %></p>
+                                <a href="/movie/<%= movie._id %>" class="btn btn-primary">Xem</a>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p class="no-movies">Không có phim nào trong thể loại này</p>
+                <% } %>
+            </div>
+
+            <!-- Pagination -->
+            <% if (totalPages > 1) { %>
+                <div class="pagination">
+                    <% if (currentPage > 1) { %>
+                        <a href="/movie/genre/<%= genre %>?page=<%= parseInt(currentPage) - 1 %>" class="btn">← Trước</a>
+                    <% } %>
+                    
+                    <span class="page-info">Trang <%= currentPage %>/<%= totalPages %></span>
+                    
+                    <% if (currentPage < totalPages) { %>
+                        <a href="/movie/genre/<%= genre %>?page=<%= parseInt(currentPage) + 1 %>" class="btn">Tiếp →</a>
+                    <% } %>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Mê Phim. All rights reserved.</p>
+    </footer>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>

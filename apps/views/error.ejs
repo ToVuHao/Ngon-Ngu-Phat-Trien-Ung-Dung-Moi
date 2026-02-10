@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lỗi | Mê Phim</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <a href="/">🎬 Mê Phim</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Trang Chủ</a></li>
+                <li><a href="/?page=1">Phim Mới</a></li>
+                <% if (user && user.role === 'admin') { %>
+                    <li><a href="/admin">⚙️ Quản Lý</a></li>
+                <% } %>
+                <li class="nav-auth">
+                    <% if (user) { %>
+                        <span class="user-name">👤 <%= user.email %></span>
+                        <a href="/auth/logout" class="btn btn-sm">Đăng Xuất</a>
+                    <% } else { %>
+                        <a href="/auth/login" class="btn btn-sm btn-primary">Đăng Nhập</a>
+                        <a href="/auth/register" class="btn btn-sm btn-secondary">Đăng Ký</a>
+                    <% } %>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <h1>Có Lỗi Xảy Ra</h1>
+            <p><%= message %></p>
+            <a href="/" class="btn btn-primary">Về Trang Chủ</a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Mê Phim. All rights reserved.</p>
+    </footer>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>

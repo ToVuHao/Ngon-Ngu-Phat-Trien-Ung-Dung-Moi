@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quản Lý Thể Loại</title>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <h2>Quản Lý Thể Loại</h2>
+      <p class="muted">Admin: <strong><%= user.email %></strong></p>
+    </header>
+
+    <section class="box">
+      <form id="addGenreForm" class="inline-form">
+        <input name="name" id="genreName" placeholder="Thêm thể loại mới" />
+        <button type="submit" class="btn add">Thêm</button>
+      </form>
+
+      <ul id="genreList" class="list">
+        <% genres.forEach(g => { %>
+          <li data-id="<%= g._id %>">
+            <span class="name"><%= g.name %></span>
+            <span class="actions">
+              <a class="link" href="/admin/add?genre=<%= encodeURIComponent(g.name) %>">Thêm phim</a>
+              <button class="del">Xóa</button>
+            </span>
+          </li>
+        <% }) %>
+      </ul>
+
+      <div style="margin-top:12px"><a class="link" href="/admin/countries">Quản lý Quốc Gia</a></div>
+      <div style="margin-top:14px"><a class="link" href="/admin">← Quay Lại</a></div>
+    </section>
+  </div>
+
+  <style>
+    .wrap{max-width:900px;margin:2rem auto;padding:1rem}
+    .top h2{margin:0;color:#2b2350}
+    .muted{color:#6b6b83}
+    .box{background:linear-gradient(180deg,#fff 0%,#fbfdff 100%);padding:18px;border-radius:10px;box-shadow:0 8px 30px rgba(36,36,70,0.06)}
+    .inline-form{display:flex;gap:10px;margin-bottom:12px}
+    .inline-form input{flex:1;padding:10px;border-radius:8px;border:1px solid #e6e9f5}
+    .btn.add{background:linear-gradient(90deg,#8e7bef,#5fb0ff);color:#fff;padding:10px 14px;border-radius:8px;border:none}
+    .list{list-style:none;padding:0;margin:0}
+    .list li{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;margin-bottom:8px;background:linear-gradient(90deg,#fff,#f7f9ff);border:1px solid #eef3ff}
+    .list .name{font-weight:700;color:#2b2350}
+    .list .actions{display:flex;gap:10px;align-items:center}
+    .link{color:#5b6ef6;text-decoration:none;font-weight:600}
+    .del{background:#ff6b6b;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer}
+  </style>
+
+<script>
+document.getElementById('addGenreForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const name = document.getElementById('genreName').value;
+  const res = await fetch('/admin/genres', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name}) });
+  const j = await res.json();
+  if (j.success) location.reload(); else alert(j.message||'Lỗi');
+});
+
+document.querySelectorAll('#genreList .del').forEach(btn=>btn.addEventListener('click', async (e)=>{
+  const id = e.target.closest('li').dataset.id;
+  if (!confirm('Xóa thể loại này?')) return;
+  const res = await fetch('/admin/genres/'+id, { method:'DELETE' });
+  const j = await res.json();
+  if (j.success) location.reload(); else alert(j.message||'Lỗi');
+}));
+</script>
+</body>
+</html>
